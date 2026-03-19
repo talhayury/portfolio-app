@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerçek Maliyet Portföy Takibi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Gerçek Maliyet Portföy Takibi</h1>
+      <p>Alış, satış, temettü ve nakit hareketlerini girerek gerçek maliyeti takip et.</p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>İşlem Ekle</h2>
+
+        <form id="transactionForm" class="form" autocomplete="off">
+          <div class="form-group">
+            <label for="type">İşlem Tipi</label>
+            <select id="type" required>
+              <option value="ALIS">Alış</option>
+              <option value="SATIS">Satış</option>
+              <option value="TEMETTU">Temettü</option>
+              <option value="NAKIT_EKLE">Nakit Ekle</option>
+              <option value="NAKIT_CEK">Nakit Çek</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="date">Tarih</label>
+            <input type="date" id="date" required />
+          </div>
+
+          <div class="form-group full stock-picker-wrap" id="stockPickerGroup">
+            <label for="symbolSearch">Hisse Seç</label>
+            <input
+              type="text"
+              id="symbolSearch"
+              placeholder="Örn: ASELS, THYAO, TUPRS..."
+              autocomplete="off"
+            />
+            <input type="hidden" id="symbol" />
+            <div id="stockSuggestions" class="suggestions"></div>
+          </div>
+
+          <div class="form-group" id="quantityGroup">
+            <label for="quantity">Adet</label>
+            <input type="number" id="quantity" step="0.0001" min="0" placeholder="Örn: 10" />
+          </div>
+
+          <div class="form-group" id="priceGroup">
+            <label for="price">Fiyat</label>
+            <input type="number" id="price" step="0.0001" min="0" placeholder="Örn: 300" />
+          </div>
+
+          <div class="form-group full" id="amountGroup" style="display:none;">
+            <label for="amount">Tutar</label>
+            <input type="number" id="amount" step="0.0001" min="0" placeholder="Örn: 3400" />
+          </div>
+
+          <div class="form-group" id="commissionGroup">
+            <label for="commission">Komisyon</label>
+            <input type="number" id="commission" step="0.0001" min="0" value="0" />
+          </div>
+
+          <div class="form-group" id="taxGroup">
+            <label for="tax">Vergi / Stopaj</label>
+            <input type="number" id="tax" step="0.0001" min="0" value="0" />
+          </div>
+
+          <!-- ALIŞ için fon kaynağı -->
+          <div class="form-group" id="fundSourceGroup">
+            <label for="fundSource">Fon Kaynağı</label>
+            <select id="fundSource">
+              <option value="AUTO">Otomatik</option>
+              <option value="DISARIDAN">Tamamı cebimden</option>
+              <option value="PORTFOY">Tamamı portföy nakdinden</option>
+              <option value="KARISIK">Karışık</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="portfolioUsedGroup" style="display:none;">
+            <label for="portfolioUsedAmount">Portföyden Kullanılan Tutar</label>
+            <input
+              type="number"
+              id="portfolioUsedAmount"
+              step="0.0001"
+              min="0"
+              value="0"
+              placeholder="Örn: 5000"
+            />
+          </div>
+
+          <!-- SATIŞ / TEMETTÜ için -->
+          <div class="form-group full" id="keepInPortfolioGroup">
+            <label class="checkbox-label">
+              <input type="checkbox" id="keepInPortfolioCash" checked />
+              <span>Bu işlemden gelen para portföy nakdine eklensin</span>
+            </label>
+          </div>
+
+          <div class="form-group full">
+            <label for="note">Not</label>
+            <input type="text" id="note" placeholder="İsteğe bağlı açıklama" />
+          </div>
+
+          <div class="form-actions full">
+            <button type="submit" class="btn primary">İşlem Ekle</button>
+            <button type="button" id="clearAllBtn" class="btn danger">Tüm Verileri Sil</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Portföy Özeti</h2>
+
+        <div class="summary-top-cards">
+          <div class="mini-stat">
+            <span class="mini-stat-label">Portföy Nakit Havuzu</span>
+            <strong id="cashPoolValue">0,00 TL</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Toplam Dışarıdan Eklenen Para</span>
+            <strong id="externalMoneyValue">0,00 TL</strong>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Toplam Nakit Çekimi</span>
+            <strong id="withdrawnMoneyValue">0,00 TL</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hisse</th>
+                <th>Lot</th>
+                <th>Standart Maliyet</th>
+                <th>Gerçek Maliyet</th>
+                <th>Portföyden Fonlanan</th>
+                <th>Dışarıdan Gelen</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody">
+              <tr>
+                <td colspan="6" class="empty">Henüz veri yok</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card full-width">
+        <h2>İşlem Geçmişi</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Tip</th>
+                <th>Hisse</th>
+                <th>Adet</th>
+                <th>Fiyat</th>
+                <th>Tutar</th>
+                <th>Komisyon</th>
+                <th>Vergi</th>
+                <th>Fon Kaynağı</th>
+                <th>Portföy Kullanımı</th>
+                <th>Portföye Ekle</th>
+                <th>Not</th>
+                <th>İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsTableBody">
+              <tr>
+                <td colspan="13" class="empty">Henüz işlem yok</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
